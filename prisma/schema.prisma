@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js" // แก้ตรงนี้
+  // output   = "../generated/prisma" // optional, ลองใช้ default ก่อนก็ได้
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Subject {
+  id           Int      @id @default(autoincrement())
+  subject_code String   @unique
+  title        String
+  credit       Float    @default(3)
+  courses      Course[]
+}
+
+model Course {
+  id        Int             @id @default(autoincrement())
+  subjectId Int
+  year      Int
+  subject   Subject         @relation(fields: [subjectId], references: [id])
+  students  CourseStudent[]
+
+  @@index([subjectId])
+}
+
+model Student {
+  id      Int             @id
+  name    String
+  courses CourseStudent[]
+}
+
+model CourseStudent {
+  course    Course  @relation(fields: [courseId], references: [id])
+  courseId  Int
+  student   Student @relation(fields: [studentId], references: [id])
+  studentId Int
+  grade     Float
+
+  @@id([courseId, studentId])
+  @@index([courseId])
+  @@index([studentId])
+  @@map("course_student")
+}
